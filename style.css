@@ -4855,3 +4855,20 @@ a.contact-card:hover {
     transform: translate(-50%, -50%);
   }
 }
+
+/* Fix 2026-12-04: the quick size sheet stayed on screen on desktop after
+   closing, because the desktop closed state only shifts it 40px down. Hide it
+   fully when closed so it cannot block clicks on the page behind it. */
+.quick-size-sheet {
+     opacity: 0;
+     visibility: hidden;
+     pointer-events: none;
+     transition: transform .32s ease, opacity .25s ease, visibility 0s linear .32s;
+}
+
+.quick-size-sheet.open {
+     opacity: 1;
+     visibility: visible;
+     pointer-events: auto;
+     transition: transform .32s ease, opacity .2s ease, visibility 0s;
+}
