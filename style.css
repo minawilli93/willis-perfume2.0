@@ -4872,3 +4872,65 @@ a.contact-card:hover {
      pointer-events: auto;
      transition: transform .32s ease, opacity .2s ease, visibility 0s;
 }
+
+/* ==========================================================
+   NEW badge — new arrivals
+   Mirrors the MEN/WOMEN chip on the opposite corner: same pill,
+   padding, size and tracking, in crimson so it reads as new.
+   A white light runs once around the 2px rim every 4s.
+   ========================================================== */
+.product-new {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 3;
+  overflow: hidden;
+  padding: 5px 7px;
+  border-radius: 999px;
+  color: #fff;
+  background: #b02a1e;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+/* A low/out-of-stock chip also sits top-right: the NEW badge drops below it. */
+.stock-chip ~ .product-new { top: 34px; }
+
+@property --nb-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.product-new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--nb-angle),
+    rgba(255,255,255,0) 0deg,
+    rgba(255,255,255,0) 296deg,
+    rgba(255,255,255,.95) 338deg,
+    rgba(255,255,255,0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: nb-rim 4s linear infinite;
+}
+@keyframes nb-rim {
+  to { --nb-angle: 360deg; }
+}
+
+@media (max-width: 699px) {
+  .product-new { top: 8px; right: 8px; }
+  .stock-chip ~ .product-new { top: 33px; }
+}
+
+[dir="rtl"] .product-new { right: auto; left: 9px; }
+@media (max-width: 699px) { [dir="rtl"] .product-new { left: 8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .product-new::before { animation: none; }
+}
