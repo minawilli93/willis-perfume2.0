@@ -45,6 +45,20 @@ function escapeHTML(value = "") {
     .replaceAll("'", "&#039;");
 }
 
+/* "Twisted by X" products (own creations, not inspired-by): inspired_by holds "Twisted by <name>".
+   Shows a "Twisted by" label instead of "Inspired by". */
+function twistedParts(p) {
+  const m = /^twisted by\s+(.+)$/i.exec((p && p.inspired_by) || "");
+  return m ? { name: m[1].trim() } : null;
+}
+function inspiredHTML(p, plain) {
+  const tw = twistedParts(p);
+  const label = tw ? (document.documentElement.lang === "ar" || (window.currentLang === "ar") ? "\u0645\u0639\u062F\u0651\u0644 \u0639\u0646" : "Twisted by") : t("modal.inspired");
+  const name = escapeHTML(tw ? tw.name : p.inspired_by);
+  return plain ? `${label} ${name}` : `${label} <strong>${name}</strong>`;
+}
+
+
 const IMAGE_EXTENSIONS = ["webp", "png", "jpg", "jpeg"];
 
 function getProductImageCandidates(product) {
@@ -597,7 +611,7 @@ function richProductLines(product, size) {
   const bar = "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501";
   const em = shareNameEmojis(product);
   const lines = [`${em[0]} *${product.brand_name}* ${em[1]}`];
-  if (product.inspired_by) lines.push(`\u{1F4AB} ${ar ? "\u0645\u0633\u062A\u0648\u062D\u0649 \u0645\u0646" : "Inspired by"}: *${product.inspired_by}*`);
+  if (product.inspired_by) { const tw = twistedParts(product); lines.push(`\u{1F4AB} ${tw ? (ar ? "\u0645\u0639\u062F\u0651\u0644 \u0639\u0646" : "Twisted by") : (ar ? "\u0645\u0633\u062A\u0648\u062D\u0649 \u0645\u0646" : "Inspired by")}: *${tw ? tw.name : product.inspired_by}*`); }
   lines.push(bar, `\u{1F9F4} ${ar ? "\u0627\u0644\u062D\u062C\u0645" : "Size"}: *${sizeLabel}*`, `\u{1F4B0} ${ar ? "\u0627\u0644\u0633\u0639\u0631" : "Price"}: *${price} ${currency()}*`, bar);
   return lines;
 }
@@ -800,7 +814,7 @@ function buildProductDetail(product) {
 
     <span class="detail-gender">${gt(product.gender)}</span>
     <h2 class="detail-title">${escapeHTML(product.brand_name)}</h2>
-    <p class="detail-inspired">${t("modal.inspired")} <strong>${escapeHTML(product.inspired_by)}</strong></p>
+    <p class="detail-inspired">${inspiredHTML(product)}</p>
     <div class="detail-profile">${profiles}</div>
     <p class="detail-description">${escapeHTML(pt(product, "description"))}</p>
 
@@ -1374,7 +1388,7 @@ function renderQuizResults() {
         <img src="${escapeHTML(getProductImageCandidates(p)[0])}" alt="" loading="lazy">
         <div class="quiz-result-info">
           <strong>${escapeHTML(p.brand_name)}</strong>
-          <small>${t("modal.inspired")} ${escapeHTML(p.inspired_by)}</small>
+          <small>${inspiredHTML(p, true)}</small>
           <span class="quiz-result-price">${Number(p.sizes?.[size] || 0).toLocaleString()} ${currency()}</span>
         </div>
         <button type="button" class="quiz-detail-btn" data-quiz-details="${escapeHTML(p.id)}">${t("card.details")}</button>
@@ -1494,7 +1508,7 @@ function productCardHTML(product) {
 
           <div class="product-body">
             <h3 class="product-name">${escapeHTML(product.brand_name)}</h3>
-            <p class="inspired">${t("modal.inspired")} <strong>${escapeHTML(product.inspired_by)}</strong></p>
+            <p class="inspired">${inspiredHTML(product)}</p>
 
             <div class="card-actions">
               ${available
@@ -1744,7 +1758,7 @@ function buildQuickSizeContent(product) {
     <div class="qs-head">
       <span class="qs-kicker">${t("modal.chooseSize")}</span>
       <h3 class="qs-name" id="quickSizeName">${escapeHTML(product.brand_name)}</h3>
-      <p class="qs-inspired">${t("modal.inspired")} <strong>${escapeHTML(product.inspired_by)}</strong></p>
+      <p class="qs-inspired">${inspiredHTML(product)}</p>
     </div>
     <div class="qs-grid">${options}</div>
     <button class="add-cart-btn qs-add ${quickSizeMode === "order" ? "qs-order" : ""}" id="quickSizeAdd" type="button">
@@ -2611,4 +2625,4 @@ if ("serviceWorker" in navigator && (typeof location === "undefined" || location
       console.warn("Service worker registration failed:", err);
     });
   });
-     }
+   }
