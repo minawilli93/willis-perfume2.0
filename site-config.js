@@ -150,6 +150,14 @@ window.SITE_CONFIG.occasions = {
     "woody-pulse": ["everyday"]
 };
 
+/* Products that just launched: NEW badge on the card and first in the default
+   collection order. `until` (YYYY-MM-DD, Cairo) ends the badge by itself;
+   leave it "" to keep the badge until the id is removed. */
+window.SITE_CONFIG.newArrivals = {
+  ids: ["bold-spice", "far-horizon", "sweet-freedom", "high-juniper", "willi-s-weed", "rose-spirit"],
+  until: "2027-01-06"
+};
+
 window.SITE_CONFIG.isAnalyticsReady = function (kind) {
   var id = this[kind];
   if (!id || typeof id !== "string") return false;
