@@ -36,6 +36,28 @@ const PAGE_MODE = document.body?.dataset?.pageMode || ""; // "", "featured", "co
 /* Homepage "Our Collection" preview: show this many, then link to collection.html */
 const HOMEPAGE_PREVIEW_CAP = 8;
 
+/* ================================
+   New arrivals
+   Products listed in SITE_CONFIG.newArrivals.ids carry a NEW badge on their
+   card and come first in the default collection order. The list carries an
+   optional end date: after it the badge stops by itself, no code edit needed.
+   ================================ */
+const NEW_ARRIVAL_CONF = (window.SITE_CONFIG && window.SITE_CONFIG.newArrivals) || {};
+const NEW_ARRIVAL_IDS = (Array.isArray(NEW_ARRIVAL_CONF.ids) ? NEW_ARRIVAL_CONF.ids : []).map(String);
+const NEW_ARRIVAL_UNTIL = NEW_ARRIVAL_CONF.until || "";
+
+function isNewProduct(product) {
+  if (!product || !NEW_ARRIVAL_IDS.includes(String(product.id))) return false;
+  if (!NEW_ARRIVAL_UNTIL) return true;
+  const now = new Date();
+  const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  return today <= NEW_ARRIVAL_UNTIL;
+}
+
+function newBadge(product) {
+  return isNewProduct(product) ? '<span class="product-new">NEW</span>' : "";
+}
+
 function escapeHTML(value = "") {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -982,7 +1004,13 @@ function sortProducts(list) {
   if (state.sort === "price-asc") arr.sort((a, b) => price(a) - price(b));
   else if (state.sort === "price-desc") arr.sort((a, b) => price(b) - price(a));
   else if (state.sort === "name") arr.sort((a, b) => a.brand_name.localeCompare(b.brand_name));
-  else arr.sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+  else arr.sort((a, b) => {
+    /* Default order: new arrivals first, then the existing catalogue order. */
+    const na = isNewProduct(a) ? 0 : 1;
+    const nb = isNewProduct(b) ? 0 : 1;
+    if (na !== nb) return na - nb;
+    return Number(a.order || 0) - Number(b.order || 0);
+  });
   return arr;
 }
 
@@ -1486,6 +1514,7 @@ function productCardHTML(product) {
           <div class="product-image-wrap">
             <span class="product-gender">${gt(product.gender)}</span>
             ${stockChip(product)}
+            ${newBadge(product)}
             ${productImageTag(product, "product-image", true)}
             ${available ? `
               <button type="button" class="quick-order-btn"
