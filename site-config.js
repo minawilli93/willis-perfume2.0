@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
   siteUrl: "https://willis-perfume-one.vercel.app",
   ga4Id: "G-XXXXXXXXXX",
   pixelId: "1234567890123456",
-  whatsapp: "201272566695"
+  whatsapp: "201270346653"
 };
 
 /* Guard helper — every page skips loading trackers while the IDs are still
